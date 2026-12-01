@@ -1,3 +1,4 @@
+import { SessionLocationMap } from "../components/SessionLocationMap";
 import { useState } from "react";
 import { UserPaymentsTab } from "../components/UserPaymentsTab";
 import { useNavigate, useParams } from "react-router-dom";
@@ -503,22 +504,17 @@ export function UserDetailPage() {
             description="Location is estimated from the most recent session IP."
             icon={<Globe2 className="h-4 w-4 text-cyan-300" />}
           >
-            <InfoRow label="IP" value={location.ip || "—"} mono />
-            <InfoRow
-              label="Country"
-              value={
-                location.country ? (
-                  <CountryBadge code={location.country} name={location.countryName} />
-                ) : (
-                  "Unknown"
-                )
-              }
-            />
-            <InfoRow label="Region" value={location.region || "—"} />
-            <InfoRow label="City" value={location.city || "—"} />
+            <InfoRow label="Session status" value={sessions.length ? (sessions[0].active ? "Active" : "Expired") : "No recorded session"} />
+            {sessions[0]?.createdAt && <InfoRow label="Session recorded" value={formatDateTime(sessions[0].createdAt)} />}
+            <InfoRow label="IP" value={<span className="break-all">{location.ip || "Unavailable"}</span>} mono />
+            <InfoRow label="Country" value={location.country ? <CountryBadge code={location.country} name={location.countryName} /> : "Unknown"} />
+            <InfoRow label="Region" value={location.region} />
+            <InfoRow label="City" value={location.city} />
+            {location.timezone && <InfoRow label="Time zone" value={location.timezone} />}
             <InfoRow label="Device" value={device.device} />
-            <InfoRow label="Browser" value={device.browser} />
+            <InfoRow label="Browser" value={[device.browser, device.browserVersion].filter(Boolean).join(" ")} />
             <InfoRow label="OS" value={device.os} />
+            <SessionLocationMap location={location} />
           </ProgressCard>
 
           <ProgressCard
