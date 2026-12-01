@@ -1,5 +1,3 @@
-import { TestPushButton } from "./TestPushButton";
-import { VimithaThemeToggle } from "./VimithaThemeToggle";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Avatar,
@@ -17,6 +15,7 @@ import { useTheme } from "../context/ThemeContext";
 import { initials } from "../lib/format";
 
 const TITLES = [
+  { match: /^\/quick-options/, label: "Quick Options" },
   { match: /^\/$/, label: "Overview" },
   { match: /^\/audience/, label: "Audience" },
   { match: /^\/visits/, label: "Visitor log" },
@@ -57,8 +56,6 @@ export function Topbar({ onMenu }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <TestPushButton />
-        <VimithaThemeToggle />
         <Chip
           size="sm"
           variant="flat"

@@ -8,6 +8,7 @@ import {
   MonitorSmartphone,
   ScrollText,
   ServerCog,
+  SlidersHorizontal,
   ShieldCheck,
   UsersRound,
   X,
@@ -26,6 +27,7 @@ const ICONS = {
   sessions: MonitorSmartphone,
   payments: CreditCard,
   system: ServerCog,
+  quickOptions: SlidersHorizontal,
 };
 
 export function Sidebar({ isOpen, onClose }) {

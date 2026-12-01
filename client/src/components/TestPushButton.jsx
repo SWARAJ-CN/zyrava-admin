@@ -36,7 +36,7 @@ export function TestPushButton() {
     <Button size="sm" variant="flat" color="secondary" isLoading={sending} isDisabled={sending}
       onPress={sendTest} aria-label="Send test push to all subscribed devices" className="min-w-9 px-2 sm:px-3">
       {!sending && <BellRing aria-hidden="true" className="size-4" />}
-      <span className="hidden sm:inline">{sending ? "Sending…" : "Send test push"}</span>
+      <span>{sending ? "Sending…" : "Send test push"}</span>
     </Button>
   </Tooltip>;
 }
