@@ -1,3 +1,4 @@
+import { TestPushButton } from "./TestPushButton";
 import { VimithaThemeToggle } from "./VimithaThemeToggle";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -56,6 +57,7 @@ export function Topbar({ onMenu }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <TestPushButton />
         <VimithaThemeToggle />
         <Chip
           size="sm"
