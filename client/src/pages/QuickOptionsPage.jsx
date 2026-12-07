@@ -5,6 +5,7 @@ import { PageHeader } from "../components/PageHeader";
 import { PaginationBar } from "../components/PaginationBar";
 import { TestPushButton } from "../components/TestPushButton";
 import { VimithaThemeToggle } from "../components/VimithaThemeToggle";
+import { ShareArtworkEditor } from "../components/ShareArtworkEditor";
 import { PublishAdModal } from "../components/PublishAdModal";
 import { useToast } from "../components/ToastProvider";
 import { api } from "../lib/api";
@@ -57,6 +58,12 @@ export function QuickOptionsPage() {
         <h2 className="mb-4 font-display text-lg font-semibold">Listener feedback</h2>
         <Switch color="secondary" isSelected={!!options.data?.feedbackEnabled} isDisabled={disabled} onValueChange={value => toggle("prompt", value)}>Enable feedback modal</Switch>
         <p className="mt-3 text-sm text-default-500">Turning this on starts a feedback round. Each signed-in listener can respond once.</p>
+      </section>
+      <section className={panel}>
+        <h2 className="mb-4 font-display text-lg font-semibold">Share with your friends</h2>
+        <Switch color="secondary" isSelected={!!options.data?.shareEnabled} isDisabled={disabled}
+          onValueChange={value => toggle("share", value)}>Enable share modal</Switch>
+        <ShareArtworkEditor disabled={disabled} custom={!!options.data?.shareArtworkVersion} onSaved={options.refresh} />
       </section>
       <section className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
