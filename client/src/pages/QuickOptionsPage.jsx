@@ -4,7 +4,7 @@ import { ImagePlus, Star } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
 import { PaginationBar } from "../components/PaginationBar";
 import { TestPushButton } from "../components/TestPushButton";
-import { VimithaThemeToggle } from "../components/VimithaThemeToggle";
+import { AppearanceControls } from "../components/AppearanceControls";
 import { ShareArtworkEditor } from "../components/ShareArtworkEditor";
 import { PublishAdModal } from "../components/PublishAdModal";
 import { useToast } from "../components/ToastProvider";
@@ -80,7 +80,7 @@ export function QuickOptionsPage() {
       </section>
     </div>
     <section className={panel}><h2 className="mb-3 font-display text-lg font-semibold">App controls</h2>
-      <div className="flex flex-wrap items-center gap-6"><TestPushButton /><VimithaThemeToggle /></div>
+      <div className="flex flex-wrap items-center gap-6"><TestPushButton /><AppearanceControls /></div>
     </section>
     <Report title="Feedback responses" query={feedback} page={feedbackPage} setPage={setFeedbackPage} empty="No feedback yet.">
       {row => <li key={row._id} className="py-3"><div className="flex flex-wrap items-center justify-between gap-2">
