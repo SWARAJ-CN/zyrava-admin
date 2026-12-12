@@ -29,7 +29,7 @@ export function QuickOptionsPage() {
   const [adPage, setAdPage] = useState(1);
   const feedback = useApi("/quick-options/feedback", { params: { page: feedbackPage } });
   const ads = useApi("/quick-options/ads", { params: { page: adPage } });
-  const [publishOpen, setPublishOpen] = useState(false);
+  const [adForm, setAdForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const { push } = useToast();
   const current = options.data?.ad;
@@ -42,12 +42,11 @@ export function QuickOptionsPage() {
     catch (err) { push({ type: "error", title: "Could not update setting", description: err.message }); }
     finally { options.refresh(); setSaving(false); }
   }
-  function published() {
-    setPublishOpen(false);
+  function adSaved() {
+    setAdForm(null);
     options.refresh();
-    setAdPage(1);
-    ads.refresh();
-    push({ type: "success", title: "Ad published" });
+    if (!adForm.ad) { setAdPage(1); ads.refresh(); }
+    push({ type: "success", title: adForm.ad ? "Ad button updated" : "Ad published" });
   }
 
   return <div className="space-y-5">
@@ -68,10 +67,14 @@ export function QuickOptionsPage() {
       <section className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold">Home feed ad</h2>
-          <Button size="sm" color="primary" startContent={<ImagePlus size={16} />} onPress={() => setPublishOpen(true)}>Publish ad</Button>
+          <Button size="sm" color="primary" startContent={<ImagePlus size={16} />} onPress={() => setAdForm({ ad: null })}>Publish ad</Button>
         </div>
         {current ? <>
           <p className="my-3 break-words text-sm">{current.message}</p>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            {current.button && <a className="break-all text-sm text-primary underline" href={current.button.url} target="_blank" rel="noopener noreferrer">{current.button.label}</a>}
+            <Button size="sm" variant="flat" isDisabled={disabled} onPress={() => setAdForm({ ad: current })}>{current.button ? "Edit button" : "Add button"}</Button>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Switch color="secondary" isSelected={current.enabled} isDisabled={disabled} onValueChange={value => toggle("ads/" + current.id, value)}>Show ad on home</Switch>
             <span className="text-sm tabular-nums">{current.views.toLocaleString()} views</span>
@@ -96,6 +99,6 @@ export function QuickOptionsPage() {
         <span className="shrink-0 text-sm tabular-nums">{row.views.toLocaleString()} views</span>
       </li>}
     </Report>
-    {publishOpen && <PublishAdModal onClose={() => setPublishOpen(false)} onPublished={published} />}
+    {adForm && <PublishAdModal ad={adForm.ad} onClose={() => setAdForm(null)} onSaved={adSaved} />}
   </div>;
 }
