@@ -20,6 +20,7 @@ const TITLES = [
   { match: /^\/$/, label: "Overview" },
   { match: /^\/audience/, label: "Audience" },
   { match: /^\/visits/, label: "Visitor log" },
+  { match: /^\/link-searches/, label: "Link searches" },
   { match: /^\/users\/.+/, label: "User profile" },
   { match: /^\/users/, label: "Users" },
   { match: /^\/content/, label: "Content" },

@@ -37,6 +37,7 @@ export const NAV_SECTIONS = [
       { to: "/", label: "Overview", icon: "dashboard", end: true },
       { to: "/audience", label: "Audience", icon: "audience" },
       { to: "/visits", label: "Visitor log", icon: "visits" },
+      { to: "/link-searches", label: "Quick Link Search History", icon: "linkSearches" },
     ],
   },
   {

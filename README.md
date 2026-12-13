@@ -16,6 +16,7 @@ zyrava-admin/client  ──HTTP──▶  zyrava-server (/api/admin)  ──▶ 
 | Overview | Total users, new signups, visits, unique visitors, plays, active sessions, traffic/signup chart, acquisition sources, campaigns, devices, browsers, countries, cities, recent activity |
 | Audience | Visits, unique visitors, countries, cities, UTM source/medium/campaign, referrers, landing pages, languages, regions, device/browser/OS mix |
 | Visitor log | Searchable, filterable, paginated raw visits with geolocation and parsed device details |
+| Quick Link Search History | YouTube, Instagram and Spotify links submitted through Find a song by link, with the account or guest label, time and identification result |
 | Users | Search, sort, filter, paginated accounts with latest location/device and library counts |
 | User detail | Sessions, likes, playlists, known songs, top tracks/artists, searches, event mix, recent timeline |
 | Content | Top liked songs, most played, playlist leaders, search phrases, recent events, event mix |

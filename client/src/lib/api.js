@@ -53,7 +53,7 @@ function queryString(params) {
   if (!params) return "";
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null || value === "" || value === "all") continue;
+    if (value === undefined || value === null || value === "" || (key !== "q" && value === "all")) continue;
     search.set(key, String(value));
   }
   const value = search.toString();
