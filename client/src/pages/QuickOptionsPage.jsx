@@ -8,7 +8,7 @@ import { AppearanceControls } from "../components/AppearanceControls";
 import { ShareArtworkEditor } from "../components/ShareArtworkEditor";
 import { PublishAdModal } from "../components/PublishAdModal";
 import { useToast } from "../components/ToastProvider";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { useApi } from "../lib/useApi";
 
 const panel = "min-w-0 rounded-2xl border border-default-200 bg-content1 p-5";
@@ -39,7 +39,7 @@ export function QuickOptionsPage() {
     if (disabled) return;
     setSaving(true);
     try { await api.post("/quick-options/" + path, { enabled }); }
-    catch (err) { push({ type: "error", title: "Could not update setting", description: err.message }); }
+    catch (err) { push({ type: "error", title: "Could not update setting", description: userMessage(err) }); }
     finally { options.refresh(); setSaving(false); }
   }
   function adSaved() {

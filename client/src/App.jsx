@@ -11,6 +11,7 @@ import { ContentPage } from "./pages/ContentPage";
 import { PaymentsPage } from "./pages/PaymentsPage";
 import { SessionsPage } from "./pages/SessionsPage";
 import { QuickOptionsPage } from "./pages/QuickOptionsPage";
+import { FraudPage } from "./pages/FraudPage";
 import { SystemPage } from "./pages/SystemPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="quick-options" element={<QuickOptionsPage />} />
+          <Route path="fraud" element={<FraudPage />} />
           <Route path="system" element={<SystemPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

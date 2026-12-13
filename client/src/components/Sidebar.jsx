@@ -28,6 +28,7 @@ const ICONS = {
   payments: CreditCard,
   system: ServerCog,
   quickOptions: SlidersHorizontal,
+  fraud: ShieldCheck,
 };
 
 export function Sidebar({ isOpen, onClose }) {

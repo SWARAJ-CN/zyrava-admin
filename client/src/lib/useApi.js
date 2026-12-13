@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api } from "./api";
+import { api, userMessage } from "./api";
 
 const DEFAULT_REFRESH_MS = 5_000;
 
@@ -47,7 +47,7 @@ export function useApi(path, { params, enabled = true, refreshMs = DEFAULT_REFRE
         if (!active || err?.name === "AbortError") return;
         // Keep showing the last good snapshot during a transient poll failure.
         if (!background || !dataRef.current) {
-          setError(err?.message || "Could not load this data.");
+          setError(userMessage(err, "Could not load this data."));
         }
       } finally {
         if (active) setLoading(false);

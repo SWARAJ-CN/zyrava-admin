@@ -12,12 +12,28 @@ const BASE = resolveBase();
 const TOKEN_KEY = "zyrava_admin_token";
 
 export class ApiError extends Error {
-  constructor(message, status, details) {
+  constructor(message, status) {
     super(message);
     this.name = "ApiError";
     this.status = status;
-    this.details = details;
   }
+}
+
+export function userMessage(error, fallback = "Please try again in a moment.") {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
+function requestFailure(path, status) {
+  if (status === 401) return new ApiError(path === "/auth/login"
+    ? "Check your email and password." : "Your session has expired. Sign in again.", status);
+  if (status === 403) return new ApiError("You don’t have permission to do that.", status);
+  if (status === 404) return new ApiError("This item is no longer available. Refresh the page.", status);
+  if (status === 409) return new ApiError("Something changed. Refresh the page and try again.", status);
+  if (status === 413) return new ApiError("Please choose a smaller image.", status);
+  if (status === 429) return new ApiError("Too many attempts. Wait a moment before trying again.", status);
+  if (status === 400 || status === 422) return new ApiError("Check your entries and try again.", status);
+  if (path === "/auth/login") return new ApiError("Sign-in is temporarily unavailable. Please try again later.", status);
+  return new ApiError("We couldn’t complete that request. Please try again in a moment.", status);
 }
 
 export function getToken() {
@@ -55,13 +71,15 @@ export async function request(path, options = {}) {
   try {
     response = await fetch(`${BASE}${path}${queryString(params)}`, {
       method,
+      redirect: "error",
+      cache: "no-store",
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal,
     });
   } catch (error) {
     if (error?.name === "AbortError") throw error;
-    throw new ApiError("Could not reach the admin API. Is it running?", 0);
+    throw new ApiError("Check your connection and try again.", 0);
   }
 
   if (response.status === 204) return null;
@@ -73,12 +91,9 @@ export async function request(path, options = {}) {
       clearToken();
       window.dispatchEvent(new Event("zyrava:unauthorized"));
     }
-    throw new ApiError(
-      data?.error || `Request failed (${response.status}).`,
-      response.status,
-      data?.details
-    );
+    throw requestFailure(path, response.status);
   }
+  if (!data || data.error) throw requestFailure(path, 502);
 
   return data;
 }

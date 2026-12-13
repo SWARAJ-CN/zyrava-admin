@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Switch, Tooltip } from "@heroui/react";
 import { RefreshCw } from "lucide-react";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { useApi } from "../lib/useApi";
 import { useToast } from "./ToastProvider";
 
@@ -35,7 +35,7 @@ export function AppearanceControls() {
       push({
         type: "error",
         title: `Could not update ${control.label}`,
-        description: err.message,
+        description: userMessage(err),
       });
     } finally {
       setSaving(false);

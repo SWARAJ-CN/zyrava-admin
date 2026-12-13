@@ -15,6 +15,7 @@ import { useTheme } from "../context/ThemeContext";
 import { initials } from "../lib/format";
 
 const TITLES = [
+  { match: /^\/fraud/, label: "Fraud detection" },
   { match: /^\/quick-options/, label: "Quick Options" },
   { match: /^\/$/, label: "Overview" },
   { match: /^\/audience/, label: "Audience" },

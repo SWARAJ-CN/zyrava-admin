@@ -7,7 +7,7 @@ import { ErrorState } from "../components/ErrorState";
 import { PaginationBar } from "../components/PaginationBar";
 import { UserCell } from "../components/UserCell";
 import { useToast } from "../components/ToastProvider";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { useApi, useDebounced } from "../lib/useApi";
 import { formatDateTime } from "../lib/format";
 
@@ -25,7 +25,7 @@ function SettingsEditor({ settings, refresh }) {
       await api.post("/payments/settings",body);
       setKeySecret("");setKeyId("");setWebhookSecret("");refresh();
       push({type:"success",title:"Payment settings updated",description:"New checkouts use the new price and credentials. Existing orders keep their original settings."});
-    }catch(e){setError(e.message)}finally{setSaving(false)}
+    }catch(e){setError(userMessage(e))}finally{setSaving(false)}
   }
   return <form onSubmit={save} className="surface space-y-4 p-5">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Checkout settings</h2><p className="mt-1 text-xs text-default-500">New orders use these settings. Existing orders retain their price and payment credentials.</p></div><Chip color={settings.configured?"success":"warning"} variant="flat">{settings.configured?"Razorpay configured":"Not configured"}</Chip></div>
@@ -36,9 +36,9 @@ function SettingsEditor({ settings, refresh }) {
       <Input label="New webhook secret (optional)" type="password" value={webhookSecret} onValueChange={setWebhookSecret} autoComplete="new-password" description={settings.webhookConfigured?"A webhook secret is stored. Blank keeps it.":"Use the same secret in Razorpay Dashboard"} isDisabled={saving}/>
     </div>
     <p className="break-all text-xs text-default-500">Current key ID: <code>{settings.keyId||"None"}</code> · Webhook {settings.webhookConfigured?"secret configured":"not configured"}</p>
-    <p className="text-xs text-default-500">New key pairs are verified with Razorpay before saving. No secret is displayed or included in payment records. Keep the server encryption key backed up.</p>
+    <p className="text-xs text-default-500">New key pairs are verified with Razorpay before saving. No secret is displayed or included in payment records.</p>
     {error?<p role="alert" className="text-sm text-danger">{error}</p>:null}
-    {!settings.encryptionReady?<p role="alert" className="text-sm text-warning">Configure PAYMENT_SETTINGS_ENCRYPTION_KEY on the server before updating credentials.</p>:null}
+    {!settings.encryptionReady?<p role="alert" className="text-sm text-warning">Credential updates are unavailable. Contact the site administrator.</p>:null}
     <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-default-500">{settings.updatedBy?`Updated by ${settings.updatedBy} · ${formatDateTime(settings.updatedAt)}`:"Initial configuration"}</p><Button type="submit" color="primary" isLoading={saving} isDisabled={!settings.encryptionReady || !Number.isInteger(Number(amount)) || Number(amount)<1 || Number(amount)>10000}>Save payment settings</Button></div>
   </form>;
 }
@@ -47,7 +47,7 @@ export function PaymentsPage(){
   const q=useDebounced(search),{push}=useToast();
   const {data,loading,error,refresh}=useApi("/payments",{params:{page,limit:20,q,paymentStatus:status,fulfillment}});
   const settings=useApi("/payments/settings");
-  async function sync(id){setSyncing(id);try{await api.post(`/payments/${id}/sync`,{});refresh();push({type:"success",title:"Payment status refreshed"});}catch(e){push({type:"error",title:"Could not refresh payment",description:e.message})}finally{setSyncing(null)}}
+  async function sync(id){setSyncing(id);try{await api.post(`/payments/${id}/sync`,{});refresh();push({type:"success",title:"Payment status refreshed"});}catch(e){push({type:"error",title:"Could not refresh payment",description:userMessage(e)})}finally{setSyncing(null)}}
   if(error&&!data)return <ErrorState message={error} onRetry={refresh}/>;
   const stats=data?.stats??{};
   return <div className="space-y-5">

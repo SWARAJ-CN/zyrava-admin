@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@heroui/react";
 import { prepareThumbnail } from "../lib/prepareThumbnail";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { useToast } from "./ToastProvider";
 
 export function ShareArtworkEditor({ disabled, custom, onSaved }) {
@@ -15,7 +15,7 @@ export function ShareArtworkEditor({ disabled, custom, onSaved }) {
     if (!file) return;
     setPreview(""); setError(""); setBusy(true);
     try { setPreview(await prepareThumbnail(file)); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(userMessage(err, "Choose a JPG, PNG or WebP image under 10 MB.")); }
     finally { setBusy(false); }
   }
   async function save() {
@@ -24,7 +24,7 @@ export function ShareArtworkEditor({ disabled, custom, onSaved }) {
       await api.post("/quick-options/share/artwork", { thumbnail: preview });
       setPreview(""); onSaved();
       push({ type: "success", title: "Share artwork updated" });
-    } catch (err) { setError(err.message); }
+    } catch (err) { setError(userMessage(err)); }
     finally { setBusy(false); }
   }
   return <div className="mt-4 grid gap-2">

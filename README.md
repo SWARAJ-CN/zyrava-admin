@@ -50,7 +50,7 @@ ADMIN_CACHE_TTL_MS=5000
 Generate the secret with:
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+node -p "require('crypto').randomBytes(32).toString('hex')"
 ```
 
 If `ADMIN_JWT_SECRET` is omitted, the server falls back to `JWT_ACCESS_SECRET`. The e-mail and password are compared **on the server**; the browser only ever receives a short-lived admin JWT.

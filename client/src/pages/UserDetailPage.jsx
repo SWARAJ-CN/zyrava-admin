@@ -40,7 +40,7 @@ import { BarList } from "../components/BarList";
 import { DeleteDialog } from "../components/DeleteDialog";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { useApi } from "../lib/useApi";
 import {
   displayName,
@@ -81,7 +81,7 @@ export function UserDetailPage() {
       });
       navigate("/users", { replace: true });
     } catch (err) {
-      push({ type: "error", title: "Delete failed", description: err.message });
+      push({ type: "error", title: "Delete failed", description: userMessage(err) });
     } finally {
       setBusy(false);
     }
@@ -99,7 +99,7 @@ export function UserDetailPage() {
       setRevokeOpen(false);
       refresh();
     } catch (err) {
-      push({ type: "error", title: "Could not revoke sessions", description: err.message });
+      push({ type: "error", title: "Could not revoke sessions", description: userMessage(err) });
     } finally {
       setBusy(false);
     }

@@ -1,3 +1,4 @@
+import { userMessage } from "../lib/api";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -41,13 +42,14 @@ export function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
       await login(email, password);
       navigate(location.state?.from || "/", { replace: true });
     } catch (err) {
-      setError(err?.message || "Could not sign in.");
+      setError(userMessage(err, "Could not sign in."));
     } finally {
       setLoading(false);
     }
@@ -73,7 +75,7 @@ export function LoginPage() {
           </h1>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-default-400">
             A single view over the ZYRAVA accounts, arrivals, acquisition channels and listening
-            library — reading the same MongoDB database as the production API.
+            library.
           </p>
 
           <div className="mt-8 space-y-3">
@@ -90,7 +92,7 @@ export function LoginPage() {
 
         <div className="relative flex items-center gap-3 text-[10px] uppercase tracking-[0.18em] text-default-600">
           <span className="h-px w-8 bg-white/10" />
-          zyrava-server · MongoDB · read-only
+          ZYRAVA · Admin
         </div>
       </section>
 
@@ -110,8 +112,7 @@ export function LoginPage() {
                   Administrator sign-in
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-default-500">
-                  Use the ADMIN_EMAIL and ADMIN_PASSWORD configured on zyrava-server. Sessions last
-                  up to 12 hours.
+                  Enter your administrator email and password.
                 </p>
               </div>
 
@@ -125,9 +126,10 @@ export function LoginPage() {
                 />
               ) : null}
 
-              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <Input
                   type="email"
+                  maxLength={254}
                   label="Admin email"
                   labelPlacement="outside"
                   placeholder="admin@zyrava.app"
@@ -180,8 +182,7 @@ export function LoginPage() {
               <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-white/[0.05] bg-white/[0.02] p-3">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <p className="text-[11px] leading-relaxed text-default-500">
-                  Credentials are verified inside zyrava-server. The browser never sees the MongoDB
-                  connection string or the user collection directly.
+                  Sign out when you’re finished, especially on shared devices.
                 </p>
               </div>
             </CardBody>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Tooltip } from "@heroui/react";
 import { BellRing } from "lucide-react";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { useToast } from "./ToastProvider";
 
 export function TestPushButton() {
@@ -26,7 +26,7 @@ export function TestPushButton() {
       push({ type: job.failed ? "error" : "success", title: "Test broadcast finished",
         description: `Accepted by push service: ${job.accepted}. Expired: ${job.expired}. Failed: ${job.failed}.` });
     } catch (error) {
-      if (!controller.signal.aborted) push({ type: "error", title: "Test broadcast status unavailable", description: error.message });
+      if (!controller.signal.aborted) push({ type: "error", title: "Test broadcast status unavailable", description: userMessage(error) });
     } finally {
       active.current = null;
       if (!controller.signal.aborted) setSending(false);

@@ -36,7 +36,7 @@ import { UserCell } from "../components/UserCell";
 import { DeleteDialog } from "../components/DeleteDialog";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { useApi, useDebounced } from "../lib/useApi";
 import { formatDateTime, formatNumber, timeAgo } from "../lib/format";
 
@@ -73,7 +73,7 @@ export function SessionsPage() {
       setSelected(null);
       refresh();
     } catch (err) {
-      push({ type: "error", title: "Could not revoke session", description: err.message });
+      push({ type: "error", title: "Could not revoke session", description: userMessage(err) });
     } finally {
       setDeleting(false);
     }

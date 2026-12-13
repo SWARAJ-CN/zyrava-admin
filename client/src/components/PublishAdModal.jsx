@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Textarea } from "@heroui/react";
-import { api } from "../lib/api";
+import { api, userMessage } from "../lib/api";
 import { prepareThumbnail } from "../lib/prepareThumbnail";
 
 export function PublishAdModal({ ad, onClose, onSaved }) {
@@ -17,7 +17,7 @@ export function PublishAdModal({ ad, onClose, onSaved }) {
     setError("");
     setWorking(true);
     try { setThumbnail(await prepareThumbnail(file)); }
-    catch (err) { setError(err.message || "Could not read this image."); }
+    catch (err) { setError(userMessage(err, "Choose a JPG, PNG or WebP image under 10 MB.")); }
     finally { setWorking(false); }
   }
   async function publish(event) {
@@ -36,7 +36,7 @@ export function PublishAdModal({ ad, onClose, onSaved }) {
       if (ad) await api.post("/quick-options/ads/" + ad.id, { button });
       else await api.post("/quick-options/ads", { thumbnail, message: message.trim(), button });
       onSaved();
-    } catch (err) { setError(err.message); setWorking(false); }
+    } catch (err) { setError(userMessage(err)); setWorking(false); }
   }
   return <Modal isOpen onClose={onClose} isDismissable={!working} isKeyboardDismissDisabled={working} hideCloseButton={working} scrollBehavior="inside" backdrop="blur">
     <ModalContent><form className="flex min-h-0 flex-col" onSubmit={publish}>

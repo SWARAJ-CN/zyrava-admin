@@ -146,7 +146,7 @@ export function SystemPage() {
         <div className="space-y-4">
           <ProgressCard
             title="Runtime configuration"
-            description="Read from environment variables on zyrava-server."
+            description="Current administrative settings."
             icon={<ServerCog className="h-4 w-4 text-violet-300" />}
           >
             <InfoRow label="Environment" value={config.environment} />
@@ -202,7 +202,7 @@ export function SystemPage() {
             <Fact
               icon={<ShieldCheck className="h-4 w-4 text-violet-300" />}
               title="Admin JWT"
-              text="Sign-in compares ADMIN_EMAIL and ADMIN_PASSWORD on the server, then issues a short-lived admin token. The browser only stores that token."
+              text="Administrator sessions expire automatically. Sign out when you’re finished."
             />
             <Fact
               icon={<HardDrive className="h-4 w-4 text-cyan-300" />}
