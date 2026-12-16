@@ -17,7 +17,7 @@ zyrava-admin/client  ──HTTP──▶  zyrava-server (/api/admin)  ──▶ 
 | Audience | Visits, unique visitors, countries, cities, UTM source/medium/campaign, referrers, landing pages, languages, regions, device/browser/OS mix |
 | Visitor log | Searchable, filterable, paginated raw visits with geolocation and parsed device details |
 | Quick Link Search History | YouTube, Instagram and Spotify links submitted through Find a song by link, with the account or guest label, time and identification result |
-| Users | Search, sort, filter, paginated accounts with latest location/device and library counts |
+| Users | Search, sort and filter accounts, inspect activity and library counts, preview and send welcome-back emails |
 | User detail | Sessions, likes, playlists, known songs, top tracks/artists, searches, event mix, recent timeline |
 | Content | Top liked songs, most played, playlist leaders, search phrases, recent events, event mix |
 | Sessions | Every refresh session with location, device, expiry, revoke action |
@@ -57,6 +57,22 @@ node -p "require('crypto').randomBytes(32).toString('hex')"
 If `ADMIN_JWT_SECRET` is omitted, the server falls back to `JWT_ACCESS_SECRET`. The e-mail and password are compared **on the server**; the browser only ever receives a short-lived admin JWT.
 
 Restart `zyrava-server` after changing any of these values.
+
+### Welcome-back email
+
+In **Users**, choose **Preview** to read the message. Use **Send** next to a listener to check a recipient, their last activity and any previous reminder. **Send email** submits the fixed message for that account. Manual sending works for active listeners too. Accounts without a valid email and people who unsubscribed are excluded.
+
+Both manual and automatic sends use **Nodemailer** with the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASSWORD` in **zyrava-server**. The SMTP login address is the sender. Keep these settings out of Vite. Port 465 uses TLS on connection. Other ports require STARTTLS. The existing `ZYRAVA_API_URL` sets the public origin for unsubscribe links and defaults to `https://zyrava-server.onrender.com`.
+
+Deploy the updated server with its lockfile and the admin console. **Production includes existing inactive listeners when it starts.** Automatic sending defaults to off in development. The optional `ADMIN_WELCOME_EMAIL_AUTO=false` pauses the worker in production while keeping manual delivery available.
+
+The server needs an outbound connection to the configured SMTP port. [Render Free blocks ports 25, 465 and 587](https://render.com/docs/free). On that plan, use an allowed STARTTLS port supported by your mail host or run the API on hosting that permits your SMTP connection.
+
+The API checks on startup and hourly while awake. A sleeping service catches up on its next start. The console can be closed. A listener becomes eligible after **more than 10 full days** since the latest recorded sign-up, login, presence, session use, music activity, link search, outgoing chat message or device activity. An open session by itself does not count. A successful send, manual or automatic, covers that absence. Only new activity followed by another ten days away makes the listener eligible again.
+
+MongoDB stores one delivery record per account in `admin_welcome_emails`. The sender rejects concurrent requests and repeat manual sends within a minute. Automatic failures are deferred for six hours. A successful send means the mail provider accepted the message. Replies go to `zyrava00@gmail.com`. The signed unsubscribe link requires a confirmation POST and suppresses both manual and automatic reminders. Deleting an account removes its delivery record.
+
+To run the delivery tests with an isolated local MongoDB instance, run `TEST_MONGO_PORT=27017 node --test tests/admin-welcome-email.test.js` in `zyrava-server`. The test uses a disposable database on loopback and captures Nodemailer calls locally.
 
 > The seeded local credentials currently in `zyrava-server/.env` are `admin@gmail.com` / `admin@123`. Change that password before sharing or deploying.
 
@@ -108,7 +124,7 @@ Then `/admin` serves the SPA and `/api/admin` serves its data from the same orig
 
 ## API surface
 
-All routes except login require `Authorization: Bearer <admin token>`.
+Admin actions require an authenticated admin session. The login route and the signed recipient opt-out are separate.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
@@ -117,6 +133,7 @@ All routes except login require `Authorization: Bearer <admin token>`.
 | GET | `/api/admin/overview?range=30d` | Dashboard payload |
 | GET | `/api/admin/users` | Paginated accounts (`page`, `limit`, `q`, `sort`, `type`) |
 | GET | `/api/admin/users/:id` | Account detail |
+| POST | `/api/admin/users/:id/welcome-email` | Confirm the account address and send the welcome-back email with `{ "confirm": "SEND", "expectedEmail": "listener@example.com" }` |
 | DELETE | `/api/admin/users/:id` | Delete account + related data (`{ "confirm": "DELETE" }`) |
 | DELETE | `/api/admin/users/:id/sessions` | Revoke all sessions (`{ "confirm": "REVOKE" }`) |
 | GET | `/api/admin/visits` | Raw arrivals (`page`, `limit`, `q`, `source`, `country`, `range`) |

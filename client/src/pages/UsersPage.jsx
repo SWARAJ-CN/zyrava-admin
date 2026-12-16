@@ -31,6 +31,7 @@ import { PaginationBar } from "../components/PaginationBar";
 import { CountryBadge } from "../components/CountryBadge";
 import { UserCell } from "../components/UserCell";
 import { DeleteDialog } from "../components/DeleteDialog";
+import { WelcomeEmailButton, WelcomeEmailDialog, WelcomeEmailPanel } from "../components/WelcomeEmail";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../context/AuthContext";
 import { api, userMessage } from "../lib/api";
@@ -47,6 +48,7 @@ export function UsersPage() {
   const [type, setType] = useState("all");
   const [selected, setSelected] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [emailDialog, setEmailDialog] = useState(null);
   const q = useDebounced(search);
 
   const { data, loading, error, refresh } = useApi("/users", {
@@ -83,7 +85,7 @@ export function UsersPage() {
       <PageHeader
         eyebrow="Accounts"
         title="Users"
-        description="Every ZYRAVA account, where their latest session resolved from, and what their library holds."
+        description="Manage listener accounts, activity and welcome-back emails."
         actions={
           <>
             <Chip size="sm" variant="flat" className="bg-default-100/10 text-default-400">
@@ -105,6 +107,10 @@ export function UsersPage() {
       />
 
       <div className="surface overflow-hidden">
+        {data && (
+          <WelcomeEmailPanel settings={data.welcomeEmail}
+            onPreview={() => setEmailDialog({ settings: data.welcomeEmail })} />
+        )}
         <div className="flex flex-col gap-3 border-b border-white/[0.06] p-4 lg:flex-row lg:items-center">
           <Input
             size="sm"
@@ -119,7 +125,7 @@ export function UsersPage() {
             variant="bordered"
             classNames={{ inputWrapper: "border-white/10 bg-content2/40" }}
           />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 lg:flex">
             <Select
               size="sm"
               aria-label="Account type"
@@ -129,7 +135,7 @@ export function UsersPage() {
                 setPage(1);
               }}
               disallowEmptySelection
-              className="w-40"
+              className="min-w-0 lg:w-40"
               classNames={{ trigger: "border-white/10 bg-content2/40" }}
             >
               <SelectItem key="all">All accounts</SelectItem>
@@ -145,7 +151,7 @@ export function UsersPage() {
                 setPage(1);
               }}
               disallowEmptySelection
-              className="w-44"
+              className="min-w-0 lg:w-44"
               classNames={{ trigger: "border-white/10 bg-content2/40" }}
             >
               <SelectItem key="newest">Newest first</SelectItem>
@@ -158,21 +164,23 @@ export function UsersPage() {
         <Table
           aria-label="ZYRAVA users"
           removeWrapper
+          layout="fixed"
           isStriped
           classNames={{
-            th: "bg-transparent text-[10px] uppercase tracking-[0.12em] text-default-500",
-            td: "py-3",
+            table: "w-full table-fixed",
+            th: "bg-transparent px-2 text-[10px] uppercase tracking-[0.12em] text-default-500",
+            td: "px-2 py-3",
             tr: "hover:bg-white/[0.02]",
           }}
         >
           <TableHeader>
             <TableColumn>USER</TableColumn>
-            <TableColumn className="hidden md:table-cell">LOCATION</TableColumn>
-            <TableColumn className="hidden lg:table-cell">JOINED</TableColumn>
-            <TableColumn className="hidden xl:table-cell">LAST ACTIVE</TableColumn>
-            <TableColumn className="hidden lg:table-cell">LIBRARY</TableColumn>
-            <TableColumn>SESSIONS</TableColumn>
-            <TableColumn align="end">ACTIONS</TableColumn>
+            <TableColumn className="hidden w-[16%] md:table-cell">LOCATION</TableColumn>
+            <TableColumn className="hidden w-[102px] lg:table-cell">JOINED</TableColumn>
+            <TableColumn className="hidden w-[120px] xl:table-cell">LAST ACTIVE</TableColumn>
+            <TableColumn className="hidden w-[124px] min-[1150px]:table-cell">LIBRARY</TableColumn>
+            <TableColumn className="hidden w-[84px] sm:table-cell">SESSIONS</TableColumn>
+            <TableColumn className="w-[140px] sm:w-[190px]" align="end">ACTIONS</TableColumn>
           </TableHeader>
           <TableBody
             items={items}
@@ -196,22 +204,25 @@ export function UsersPage() {
                 className="cursor-pointer"
                 onClick={() => navigate(`/users/${user.id}`)}
               >
-                <TableCell>
+                <TableCell title={[user.name, user.email, user.phone].filter(Boolean).join(" · ")}>
                   <UserCell
                     user={user}
                     secondary={
                       [user.email, user.phone].filter(Boolean).join(" · ") || "No contact details"
                     }
                   />
+                  <p className="ml-11 mt-0.5 truncate text-[10px] text-default-500 sm:hidden">
+                    {user.activeSessions}/{user.sessionCount} sessions
+                  </p>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   {user.location?.country || user.location?.city ? (
-                    <div>
+                    <div className="overflow-hidden [&>span]:max-w-full">
                       <CountryBadge
                         code={user.location.country}
                         name={user.location.city || user.location.countryName}
                       />
-                      <p className="mt-0.5 text-[10px] text-default-600">
+                      <p className="mt-0.5 truncate text-[10px] text-default-600">
                         {[user.location.region, user.location.countryName].filter(Boolean).join(", ")}
                       </p>
                     </div>
@@ -220,19 +231,19 @@ export function UsersPage() {
                   )}
                 </TableCell>
                 <TableCell className="hidden lg:table-cell">
-                  <p className="text-[12px] text-default-300">{formatDate(user.createdAt)}</p>
+                  <p className="text-[12px] text-foreground/80">{formatDate(user.createdAt)}</p>
                   <p className="text-[10px] text-default-600">{timeAgo(user.createdAt)}</p>
                 </TableCell>
                 <TableCell className="hidden xl:table-cell">
-                  <p className="text-[12px] text-default-300">
+                  <p className="text-[12px] text-foreground/80">
                     {user.lastSeenAt || user.lastLoginAt ? timeAgo(user.lastSeenAt || user.lastLoginAt) : "—"}
                   </p>
                   <p className="text-[10px] text-default-600">
                     {user.browser} · {user.os}
                   </p>
                 </TableCell>
-                <TableCell className="hidden lg:table-cell">
-                  <div className="flex items-center gap-2.5 text-[11px] text-default-500">
+                <TableCell className="hidden min-[1150px]:table-cell">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-default-500">
                     <span className="inline-flex items-center gap-1" title="Liked songs">
                       <Heart className="h-3 w-3 text-rose-400" /> {formatNumber(user.likedCount)}
                     </span>
@@ -244,7 +255,7 @@ export function UsersPage() {
                     </span>
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <Chip
                     size="sm"
                     variant="flat"
@@ -259,6 +270,11 @@ export function UsersPage() {
                     className="flex items-center justify-end gap-1"
                     onClick={(event) => event.stopPropagation()}
                   >
+                    <WelcomeEmailButton
+                      user={user}
+                      configured={data?.welcomeEmail?.configured}
+                      onPress={() => setEmailDialog({ user, settings: data.welcomeEmail })}
+                    />
                     <Tooltip content="Open profile">
                       <Button
                         isIconOnly
@@ -292,6 +308,11 @@ export function UsersPage() {
                       </span>
                     </Tooltip>
                   </div>
+                  {user.welcomeEmail?.sentAt && user.welcomeEmail.status !== "unsubscribed" && (
+                    <p className="mt-1 truncate text-right text-[10px] text-foreground/65">
+                      {user.welcomeEmail.source === "automatic" ? "Auto" : "Manual"} · {timeAgo(user.welcomeEmail.sentAt)}
+                    </p>
+                  )}
                 </TableCell>
               </TableRow>
             )}
@@ -306,6 +327,10 @@ export function UsersPage() {
           onChange={setPage}
         />
       </div>
+
+      {emailDialog && (
+        <WelcomeEmailDialog {...emailDialog} onClose={() => setEmailDialog(null)} refresh={refresh} />
+      )}
 
       <DeleteDialog
         isOpen={Boolean(selected)}
