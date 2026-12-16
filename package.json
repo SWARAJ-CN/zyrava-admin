@@ -10,6 +10,7 @@
     "dev": "npm run dev -w client",
     "build": "npm run build -w client",
     "build:server": "VITE_BASE=/admin/ npm run build -w client",
+    "test": "npm test -w client",
     "preview": "npm run preview -w client",
     "check": "npm run build -w client"
   },

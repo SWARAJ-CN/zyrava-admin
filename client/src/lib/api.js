@@ -91,7 +91,11 @@ export async function request(path, options = {}) {
       clearToken();
       window.dispatchEvent(new Event("zyrava:unauthorized"));
     }
-    throw requestFailure(path, response.status);
+    const failure = requestFailure(path, response.status);
+    if (/\/welcome-email(?:\/check)?$/.test(path) && response.status === 502 && typeof data?.mailIssue === "string") {
+      failure.mailIssue = data.mailIssue;
+    }
+    throw failure;
   }
   if (!data || data.error) throw requestFailure(path, 502);
 

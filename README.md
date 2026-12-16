@@ -2,7 +2,7 @@
 
 A React + Tailwind + HeroUI console for the existing **`zyrava-server`**. It gives you read-only analytics for users, locations, acquisition/UTM, devices and browsers, plus a guarded delete flow.
 
-There is **no second backend** and **no MongoDB connection string in the browser**. Every `/api/admin/*` route is mounted inside the existing Express server, which already owns the Mongo connection.
+The Express server owns MongoDB and every `/api/admin/*` route. On Render Free, an optional Vercel function delivers signed welcome-back email requests from Express. It has no database access.
 
 ```
 zyrava-admin/client  ──HTTP──▶  zyrava-server (/api/admin)  ──▶  MongoDB
@@ -60,19 +60,26 @@ Restart `zyrava-server` after changing any of these values.
 
 ### Welcome-back email
 
-In **Users**, choose **Preview** to read the message. Use **Send** next to a listener to check a recipient, their last activity and any previous reminder. **Send email** submits the fixed message for that account. Manual sending works for active listeners too. Accounts without a valid email and people who unsubscribed are excluded.
+In **Users**, choose **Test connection** to check the mail server and sign-in without sending an email. **Preview** opens the template. **Send email** next to a listener opens the recipient and last activity for review. Confirm to send the fixed message. Active listeners can receive manual messages. Accounts without a valid email and people who unsubscribed are excluded.
 
-Both manual and automatic sends use **Nodemailer** with the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASSWORD` in **zyrava-server**. The SMTP login address is the sender. Keep these settings out of Vite. Port 465 uses TLS on connection. Other ports require STARTTLS. The existing `ZYRAVA_API_URL` sets the public origin for unsubscribe links and defaults to `https://zyrava-server.onrender.com`.
+#### Render Free and Vercel
 
-Deploy the updated server with its lockfile and the admin console. **Production includes existing inactive listeners when it starts.** Automatic sending defaults to off in development. The optional `ADMIN_WELCOME_EMAIL_AUTO=false` pauses the worker in production while keeping manual delivery available.
+[Render Free blocks SMTP ports 25, 465 and 587](https://render.com/docs/free). Express sends the fixed template over HTTPS to `https://zyrava-admin.vercel.app/api/welcome-email`. The [Vercel Node function](https://vercel.com/kb/guide/sending-emails-from-an-application-on-vercel) verifies the signature and timestamp and waits for Nodemailer to finish before replying. Use the production domain you control. Forks must change `relayUrl` in the server before enabling this option.
 
-The server needs an outbound connection to the configured SMTP port. [Render Free blocks ports 25, 465 and 587](https://render.com/docs/free). On that plan, use an allowed STARTTLS port supported by your mail host or run the API on hosting that permits your SMTP connection.
+1. Generate one private random value with `openssl rand -hex 32`. Use it for `ADMIN_WELCOME_RELAY_SECRET` on both services. Never commit it or give these settings a `VITE_` prefix.
+2. Under **Vercel → zyrava-admin → Settings → Environment Variables**, set the secret, `SMTP_USER` (the sending address) and `SMTP_PASSWORD` (a [Google app password](https://support.google.com/accounts/answer/185833) for Gmail) for **Production**. The defaults are `SMTP_HOST=smtp.gmail.com` and `SMTP_PORT=465`. The function also supports STARTTLS on 587. Deploy the admin project with the new settings. Both repository root and `client/` builds include the function.
+3. On **Render → zyrava-server → Environment**, set the same `ADMIN_WELCOME_RELAY_SECRET` and deploy the updated server. The relay needs an HTTPS `ZYRAVA_API_URL` for unsubscribe links. The default is `https://zyrava-server.onrender.com`. Render can omit the SMTP settings in this mode.
+4. **Production checks existing inactive listeners on startup.** To test first, set `ADMIN_WELCOME_EMAIL_AUTO=false` on Render before deploying. Run **Users → Test connection** and set it back to `true` when ready. A successful check confirms the SMTP connection and login. Providers can still reject a particular message or recipient.
+
+#### Local or SMTP-capable hosting
+
+Leave `ADMIN_WELCOME_RELAY_SECRET` unset. In **zyrava-server**, provide `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASSWORD`. Nodemailer connects directly using TLS on port 465 or STARTTLS on other ports. Both delivery modes use the SMTP login as the sender. Automatic sending defaults to off in development.
 
 The API checks on startup and hourly while awake. A sleeping service catches up on its next start. The console can be closed. A listener becomes eligible after **more than 10 full days** since the latest recorded sign-up, login, presence, session use, music activity, link search, outgoing chat message or device activity. An open session by itself does not count. A successful send, manual or automatic, covers that absence. Only new activity followed by another ten days away makes the listener eligible again.
 
-MongoDB stores one delivery record per account in `admin_welcome_emails`. The sender rejects concurrent requests and repeat manual sends within a minute. Automatic failures are deferred for six hours. A successful send means the mail provider accepted the message. Replies go to `zyrava00@gmail.com`. The signed unsubscribe link requires a confirmation POST and suppresses both manual and automatic reminders. Deleting an account removes its delivery record.
+MongoDB stores one delivery record per account in `admin_welcome_emails`. The sender rejects concurrent requests and repeat manual sends within a minute. A successful send means the mail provider accepted the message. Confirmed failures defer automatic retries for six hours. If a response is lost, the worker skips further automatic sends for the same absence. Check the sender’s Sent folder before manually resending. Replies go to `zyrava00@gmail.com`. The signed unsubscribe link requires a confirmation POST and suppresses both manual and automatic reminders. Deleting an account removes its delivery record.
 
-To run the delivery tests with an isolated local MongoDB instance, run `TEST_MONGO_PORT=27017 node --test tests/admin-welcome-email.test.js` in `zyrava-server`. The test uses a disposable database on loopback and captures Nodemailer calls locally.
+Run `npm test` here for the mail function. Run `TEST_MONGO_PORT=27017 node --test tests/admin-welcome-email.test.js` in `zyrava-server` for the API tests with an isolated local MongoDB instance. These tests use a fake mail transport.
 
 > The seeded local credentials currently in `zyrava-server/.env` are `admin@gmail.com` / `admin@123`. Change that password before sharing or deploying.
 
