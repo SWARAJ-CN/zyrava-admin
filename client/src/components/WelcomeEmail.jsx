@@ -28,7 +28,7 @@ export function WelcomeEmailPanel({ settings, onPreview }) {
           {!settings ? "Update the admin API to enable email." : !settings.configured
             ? "Configure email delivery on the server to enable sending."
             : automatic ? `Listeners get one email after more than ${settings.days} days away. You can also send it manually.`
-            : "Automatic emails are off. Use Send next to a listener to email them."}
+            : "Automatic emails are off. You can still email individual listeners."}
         </p>
       </div>
       <Button size="sm" variant="flat" isDisabled={!settings} onPress={onPreview}
@@ -57,12 +57,14 @@ export function WelcomeEmailButton({ user, configured, onPress }) {
   const unavailable = state === "no_email" || state === "unsubscribed";
   const reason = blocked[state] || (!configured && "Email delivery is unavailable");
   const Icon = unavailable ? MailX : info?.sentAt ? MailCheck : Mail;
-  const label = { sent: "Sent", sending: "Sending", failed: "Retry", no_email: "No email", unsubscribed: "Opted out" }[state] || "Send";
+  const label = { sent: "Sent", sending: "Sending", failed: "Retry", no_email: "No email", unsubscribed: "Opted out" }[state] ?? (
+    <>Send<span className="hidden sm:inline"> email</span></>
+  );
   const hint = reason || (state === "failed" ? "The last send was unsuccessful" : "Send welcome-back email");
   return (
     <span className="inline-flex" title={[hint, lastSend(info)].filter(Boolean).join(" · ")}>
       <Button size="sm" variant="flat" color={reason ? "default" : "primary"}
-        className={`w-[52px] min-w-0 gap-1.5 px-2 sm:w-auto sm:min-w-[74px] sm:px-2.5 ${reason ? "" : "text-violet-800 dark:text-violet-300"}`}
+        className={`w-[52px] min-w-0 gap-1 px-2 sm:w-auto sm:min-w-[74px] ${reason ? "" : "text-violet-800 dark:text-violet-300"}`}
         aria-label={`${hint} — ${user.email || user.name || "listener"}`}
         isDisabled={Boolean(reason)} isLoading={state === "sending"} onPress={onPress}>
         {state !== "sending" && <Icon className={unavailable ? "size-4" : "hidden size-4 sm:block"} aria-hidden="true" />}
