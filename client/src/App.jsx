@@ -7,6 +7,7 @@ import { AudiencePage } from "./pages/AudiencePage";
 import { VisitsPage } from "./pages/VisitsPage";
 import { LinkSearchesPage } from "./pages/LinkSearchesPage";
 import { UsersPage } from "./pages/UsersPage";
+import { OtpRequestsPage } from "./pages/OtpRequestsPage";
 import { UserDetailPage } from "./pages/UserDetailPage";
 import { ContentPage } from "./pages/ContentPage";
 import { PaymentsPage } from "./pages/PaymentsPage";
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="visits" element={<VisitsPage />} />
           <Route path="link-searches" element={<LinkSearchesPage />} />
           <Route path="users" element={<UsersPage />} />
+          <Route path="otp-requests" element={<OtpRequestsPage />} />
           <Route path="users/:id" element={<UserDetailPage />} />
           <Route path="content" element={<ContentPage />} />
           <Route path="sessions" element={<SessionsPage />} />

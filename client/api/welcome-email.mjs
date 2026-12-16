@@ -7,7 +7,10 @@ const inFlight = new Map();
 const address = /^[^\s@<>,;:"\\]+@[^\s@<>,;:"\\]+\.[^\s@<>,;:"\\]+$/;
 
 function reply(status, body) {
-  return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+  // Identify the reset-capable relay even when the two deployments disagree on the key.
+  return Response.json(body, { status, headers: {
+    "Cache-Control": "private, no-store", "X-Zyrava-Mail-Version": "2",
+  } });
 }
 
 function smtpConfig() {
@@ -27,13 +30,17 @@ function smtpConfig() {
   };
 }
 
-function validMessage(mail) {
+function validMessage(mail, reset) {
   if (typeof mail.deliveryId !== "string" || !/^[0-9a-f-]{32,64}$/.test(mail.deliveryId)) return false;
-  if (mail.verifyOnly === true) return true;
-  return typeof mail.to === "string" && mail.to.length <= 254 && address.test(mail.to) &&
-    typeof mail.subject === "string" && !/[\r\n]/.test(mail.subject) &&
-    typeof mail.text === "string" && typeof mail.html === "string" &&
-    /^<https:\/\/[^<>\s]+\/api\/admin\/welcome-back\/unsubscribe\/[a-f0-9]{24}\.[\w-]{43}>$/.test(mail.unsubscribe);
+  if (reset ? mail.purpose !== "password-reset" : mail.purpose !== undefined) return false;
+  if (mail.verifyOnly === true) {
+    return Object.keys(mail).every(key => ["issuedAt", "deliveryId", "verifyOnly", "purpose"].includes(key));
+  }
+  if (typeof mail.to !== "string" || mail.to.length > 254 || !address.test(mail.to) ||
+    typeof mail.subject !== "string" || /[\r\n]/.test(mail.subject) ||
+    typeof mail.text !== "string" || typeof mail.html !== "string") return false;
+  if (reset) return mail.subject === "Your Zyrava password reset code" && mail.unsubscribe === undefined;
+  return /^<https:\/\/[^<>\s]+\/api\/admin\/welcome-back\/unsubscribe\/[a-f0-9]{24}\.[\w-]{43}>$/.test(mail.unsubscribe);
 }
 
 // Only return known categories. SMTP replies can contain credentials or addresses.
@@ -47,7 +54,7 @@ function failure(error) {
   return "unconfirmed";
 }
 
-async function deliver(mail, config) {
+async function deliver(mail, config, reset) {
   const transport = nodemailer.createTransport(config);
   const sender = config.auth.user;
   try {
@@ -57,16 +64,19 @@ async function deliver(mail, config) {
     }
     // Build the envelope explicitly. Never accept transport, attachment or header options.
     const result = await transport.sendMail({
-      from: `ZYRAVA <${sender}>`, to: mail.to, replyTo: "zyrava00@gmail.com",
+      from: `ZYRAVA <${sender}>`, to: mail.to,
       messageId: `<${mail.deliveryId}@${sender.split("@")[1]}>`,
       subject: mail.subject, text: mail.text, html: mail.html,
-      headers: {
-        "List-Unsubscribe": mail.unsubscribe,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      },
+      ...(!reset && {
+        replyTo: "zyrava00@gmail.com",
+        headers: {
+          "List-Unsubscribe": mail.unsubscribe,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
     });
     if (!result.accepted?.length) return { issue: "smtp_recipient" };
-    return { accepted: true, deliveryId: mail.deliveryId };
+    return { accepted: true, deliveryId: mail.deliveryId, ...(reset && { sender }) };
   } catch (error) {
     return { issue: failure(error) };
   } finally {
@@ -84,7 +94,9 @@ export default {
     if (Number(request.headers.get("content-length")) > 16384) return reply(413, { issue: "size" });
     const body = await request.text();
     if (Buffer.byteLength(body) > 16384) return reply(413, { issue: "size" });
-    const mac = createHmac("sha256", secret).update("zyrava-welcome-v1\n").update(body).digest();
+    const reset = request.headers.get("x-zyrava-purpose") === "password-reset";
+    const domain = reset ? "zyrava-password-reset-v1\n" : "zyrava-welcome-v1\n";
+    const mac = createHmac("sha256", secret).update(domain).update(body).digest();
     if (!timingSafeEqual(mac, Buffer.from(signature, "hex"))) return reply(401, { issue: "relay_auth" });
 
     let mail;
@@ -93,7 +105,7 @@ export default {
     if (!Number.isSafeInteger(mail?.issuedAt) || Math.abs(now - mail.issuedAt) > windowMs) {
       return reply(401, { issue: "relay_auth" });
     }
-    if (!validMessage(mail)) return reply(400, { issue: "payload" });
+    if (!validMessage(mail, reset)) return reply(400, { issue: "payload" });
     const config = smtpConfig();
     if (!config) return reply(503, { issue: "smtp_config" });
 
@@ -101,7 +113,7 @@ export default {
     // the same signed request on this instance, including concurrent retries.
     for (const [key, value] of inFlight) if (value.until < now) inFlight.delete(key);
     if (!inFlight.has(signature)) {
-      inFlight.set(signature, { until: mail.issuedAt + windowMs, result: deliver(mail, config) });
+      inFlight.set(signature, { until: mail.issuedAt + windowMs, result: deliver(mail, config, reset) });
     }
     const result = await inFlight.get(signature).result;
     return reply(result.issue ? 502 : 200, result);

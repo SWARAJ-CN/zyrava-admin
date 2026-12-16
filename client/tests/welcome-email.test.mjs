@@ -19,10 +19,13 @@ function payload(fields = {}) {
     ...fields,
   };
 }
-function request(mail, key = secret) {
+function request(mail, key = secret, reset = false) {
   const body = JSON.stringify(mail);
-  const signature = createHmac("sha256", key).update("zyrava-welcome-v1\n").update(body).digest("hex");
-  return new Request(url, { method: "POST", body, headers: { "X-Zyrava-Signature": signature } });
+  const domain = reset ? "zyrava-password-reset-v1\n" : "zyrava-welcome-v1\n";
+  const signature = createHmac("sha256", key).update(domain).update(body).digest("hex");
+  return new Request(url, { method: "POST", body, headers: {
+    "X-Zyrava-Signature": signature, ...(reset && { "X-Zyrava-Purpose": "password-reset" }),
+  } });
 }
 function mailbox(t, fail) {
   Object.assign(process.env, account);
@@ -106,4 +109,51 @@ test("SMTP diagnostics are reduced to safe, actionable categories", async t => {
     assert.equal(res.status, 502);
     assert.deepEqual(await res.json(), { issue });
   }
+});
+
+test("a reset connection check validates its own signature and sends no email", async t => {
+  const calls = mailbox(t);
+  const check = { verifyOnly: true, issuedAt: Date.now(), deliveryId: randomUUID(), purpose: "password-reset" };
+  const send = body => handler.fetch(request(body, secret, true));
+  const wrongKey = await handler.fetch(request(check, randomUUID(), true));
+  assert.equal(wrongKey.status, 401);
+  assert.equal(wrongKey.headers.get("X-Zyrava-Mail-Version"), "2");
+  assert.equal((await handler.fetch(request(check))).status, 400);
+  for (const extras of [{ purpose: undefined }, { to: "target@example.test" }, { text: "body" }, { html: "<p>test</p>" }]) {
+    assert.equal((await send({ ...check, ...extras })).status, 400);
+  }
+  assert.equal(calls.options.length, 0);
+  const verified = await send(check);
+  assert.deepEqual(await verified.json(), { verified: true, deliveryId: check.deliveryId });
+  assert.match(verified.headers.get("Cache-Control"), /no-store/);
+  assert.equal(calls.checks, 1);
+  assert.equal(calls.sent.length, 0);
+});
+
+test("a password reset has its own signed purpose, no marketing headers and a fixed sender", async t => {
+  const calls = mailbox(t);
+  const mail = payload({
+    purpose: "password-reset", subject: "Your Zyrava password reset code",
+    unsubscribe: undefined, html: "<b>123456</b>", text: "123456",
+  });
+  const send = body => handler.fetch(request(body, secret, true));
+  assert.equal((await handler.fetch(request(mail))).status, 400);
+  assert.equal((await send(payload())).status, 400);
+  for (const change of [{ verifyOnly: true }, { subject: "Other" }, { unsubscribe: "invalid" },
+    { to: "one@example.test,two@example.test" }]) {
+    assert.equal((await send({ ...mail, ...change })).status, 400);
+  }
+  const mismatched = request(mail, secret, true);
+  mismatched.headers.delete("X-Zyrava-Purpose");
+  assert.equal((await handler.fetch(mismatched)).status, 401);
+  assert.equal(calls.sent.length, 0);
+  const results = await Promise.all([send(mail), send(mail)]);
+  for (const res of results) {
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { accepted: true, deliveryId: mail.deliveryId, sender: account.SMTP_USER });
+  }
+  assert.equal(calls.sent.length, 1);
+  assert.equal(calls.sent[0].headers, undefined);
+  assert.equal(calls.sent[0].to, mail.to);
+  assert.equal(calls.sent[0].from, "ZYRAVA <team@example.test>");
 });

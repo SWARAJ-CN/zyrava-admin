@@ -44,6 +44,7 @@ export const NAV_SECTIONS = [
     label: "Management",
     items: [
       { to: "/users", label: "Users", icon: "users" },
+      { to: "/otp-requests", label: "OTP Requests", icon: "otpRequests" },
       { to: "/quick-options", label: "Quick Options", icon: "quickOptions" },
       { to: "/fraud", label: "Fraud detection", icon: "fraud" },
       { to: "/content", label: "Content", icon: "content" },

@@ -1,0 +1,232 @@
+.directory {
+  container: directory / inline-size;
+  --line: hsl(var(--heroui-foreground) / .085);
+  --inset: 1.25rem;
+  border-color: var(--line);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem var(--inset);
+  border-bottom: 1px solid var(--line);
+}
+
+.search { min-width: 0; max-width: 28rem; }
+.types {
+  display: flex;
+  align-items: stretch;
+  border-radius: .75rem;
+  padding: 3px;
+  background: hsl(var(--heroui-foreground) / .045);
+  border: 1px solid var(--line);
+}
+
+.types button {
+  display: flex;
+  flex: 1 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: .375rem;
+  padding-inline: .8rem;
+  height: 2rem;
+  border-radius: .5rem;
+  font-size: .8125rem;
+  font-weight: 500;
+  color: hsl(var(--heroui-foreground) / .7);
+}
+.types button:hover { color: hsl(var(--heroui-foreground)); }
+.types button[aria-pressed="true"] {
+  color: hsl(var(--heroui-primary));
+  background: hsl(var(--heroui-primary) / .14);
+  box-shadow: inset 0 0 0 1px hsl(var(--heroui-primary) / .16);
+}
+.types button:focus-visible, .person:focus-visible::after {
+  outline: 2px solid hsl(var(--heroui-focus));
+  outline-offset: -2px;
+}
+
+.toolbar .sort {
+  height: 2.5rem;
+  min-width: 0;
+  gap: .5rem;
+  border: 1px solid hsl(var(--heroui-foreground) / .15);
+  background: hsl(var(--heroui-content2) / .5);
+  font-size: .8125rem;
+  border-radius: .75rem;
+}
+
+/* One set of tracks for the labels, loading rows and accounts. Container
+   widths account for the sidebar sliding in and out at the desktop breakpoint. */
+.head, .row {
+  display: grid;
+  grid-template-areas: "person place joined activity library sessions mail menu";
+  grid-template-columns: minmax(0,1.9fr) minmax(0,1.12fr) 6.4rem minmax(0,1.15fr) 7rem 4.75rem 7.5rem 2.25rem;
+  align-items: center;
+  gap: .875rem;
+  padding-inline: var(--inset);
+}
+.head > *, .row > * { min-width: 0; }
+.person { grid-area: person; }
+.place { grid-area: place; }
+.joined { grid-area: joined; }
+.activity { grid-area: activity; }
+.library { grid-area: library; }
+.sessions { grid-area: sessions; }
+.mail { grid-area: mail; text-align: center; }
+.menu { grid-area: menu; }
+.clock, .mobileSessions { display: none; }
+
+.head {
+  min-height: 2.625rem;
+  background: hsl(var(--heroui-foreground) / .025);
+  color: hsl(var(--heroui-foreground) / .62);
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.row {
+  position: relative;
+  min-height: 4.625rem;
+  padding-block: .625rem;
+  border-top: 1px solid var(--line);
+  font-size: .8125rem;
+  line-height: 1.25rem;
+  color: hsl(var(--heroui-foreground) / .88);
+}
+
+li.row:hover, .row:focus-within { background: hsl(var(--heroui-primary) / .045); }
+.row .person { display: flex; gap: .75rem; align-items: center; }
+a.person::after { content: ""; position: absolute; inset: 0; }
+a.person:focus-visible { outline: none; }
+.row .mail, .row .menu { position: relative; }
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.secondary {
+  margin-top: .125rem;
+  font-size: .75rem;
+  line-height: 1.125rem;
+  color: hsl(var(--heroui-foreground) / .63);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.row .place > span:not(:first-child) { max-width: 100%; vertical-align: top; }
+.row .library { font-size: .75rem; font-variant-numeric: tabular-nums; }
+.library > div > span, .library .secondary { display: flex; align-items: center; gap: .25rem; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border-radius: 2rem;
+  padding: .15rem .6rem;
+  font-size: .75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: hsl(var(--heroui-foreground) / .055);
+  color: hsl(var(--heroui-foreground) / .65);
+}
+.badge[data-active="true"] { color: #51dab4; background: rgb(16 185 129 / .105); }
+.badge::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: currentColor; }
+
+.placeholder {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: transparent;
+  background: hsl(var(--heroui-foreground) / .085);
+  position: relative;
+  border-radius: .5rem;
+}
+.row .placeholder:where(:not(.avatar, .sessions, .mail, .menu)) { height: .625rem; }
+.row .avatar, .menu.placeholder { border-radius: 50%; }
+.row:nth-child(3n + 2) .person .placeholder:first-child:not(.avatar) { width: 64%; }
+.row:nth-child(3n) .person .placeholder:last-child { width: 67%; }
+.sessions.placeholder { width: 3.875rem; height: 1.55rem; border-radius: 1rem; }
+.mail.placeholder { height: 2rem; }
+.menu.placeholder { height: .375rem; width: 1.1rem; justify-self: center; border-radius: .5rem; }
+.progress { position: absolute; z-index: 1; inset: 0 0 auto; height: 2px; overflow: hidden; background: hsl(var(--heroui-primary) / .12); }
+.progress::after, .placeholder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 18%, hsl(var(--heroui-foreground) / .09), transparent 82%);
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+.progress::after { background: linear-gradient(90deg, transparent, hsl(var(--heroui-primary)), transparent); animation-duration: 1.2s; }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .placeholder::after, .progress::after { animation: none; content: none; }
+}
+
+@container directory (max-width: 65rem) {
+  .row, .head {
+    grid-template-areas: "person place activity library sessions mail menu";
+    grid-template-columns: minmax(0,1.85fr) minmax(0,1fr) minmax(0,1.15fr) 7rem 4.5rem 7.25rem 2.25rem;
+    gap: .75rem;
+  }
+  .joined { display: none; }
+}
+@container directory (max-width: 54rem) {
+  .toolbar, .row, .head { --inset: 1rem; }
+  .row, .head {
+    grid-template-areas: "person place activity sessions mail menu";
+    grid-template-columns: minmax(0,1.7fr) minmax(0,1fr) minmax(0,1.1fr) 4rem 7.25rem 2.25rem;
+    gap: .625rem;
+  }
+  .library { display: none; }
+  .types button { padding-inline: .625rem; }
+}
+@container directory (max-width: 46rem) {
+  .toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: .625rem; }
+  .search { grid-column: 1 / -1; max-width: none; }
+  .row, .head {
+    grid-template-areas: "person activity sessions mail menu";
+    grid-template-columns: minmax(0,1fr) 7.75rem 4rem 7rem 2.25rem;
+  }
+  .place { display: none; }
+}
+@container directory (max-width: 37rem) {
+  .toolbar, .row { --inset: .875rem; }
+  .types button { padding-inline: .45rem; }
+  .head { display: none; }
+  .row {
+    grid-template-areas: "person person menu" "activity mail mail" "sessions mail mail";
+    grid-template-columns: minmax(0,1fr) 4.125rem 2.25rem;
+    gap: .125rem .625rem;
+    padding-block: .875rem;
+  }
+  .person { margin-bottom: .625rem; }
+  .row .person { gap: .625rem; }
+  .menu { align-self: start; }
+  .menu.placeholder { margin-top: 1rem; }
+  .activity { font-size: .75rem; }
+  .activity .secondary, .activity .placeholder + .placeholder, .badge { display: none; }
+  .clock { display: inline; color: hsl(var(--heroui-foreground) / .6); }
+  .mobileSessions { display: block; font-size: .6875rem; line-height: 1rem; color: hsl(var(--heroui-foreground) / .66); }
+  .activity:has(.placeholder) { padding-block: .3125rem; }
+  .sessions.placeholder { width: 70%; height: .625rem; margin-block: .1875rem; }
+  .mail.placeholder { height: 2.25rem; }
+}
+@container directory (max-width: 26rem) {
+  .types svg { display: none; }
+  .toolbar .sort { gap: .375rem; padding-inline: .625rem; font-size: .75rem; }
+}
+@container directory (max-width: 21.5rem) {
+  .types svg { display: inline; }
+  .sort span, .sort svg:last-child { display: none; }
+}

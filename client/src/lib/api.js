@@ -92,7 +92,8 @@ export async function request(path, options = {}) {
       window.dispatchEvent(new Event("zyrava:unauthorized"));
     }
     const failure = requestFailure(path, response.status);
-    if (/\/welcome-email(?:\/check)?$/.test(path) && response.status === 502 && typeof data?.mailIssue === "string") {
+    const mailRequest = path === "/otp-requests/check" || /\/welcome-email(?:\/check)?$/.test(path);
+    if (mailRequest && [502, 503].includes(response.status) && typeof data?.mailIssue === "string") {
       failure.mailIssue = data.mailIssue;
     }
     throw failure;

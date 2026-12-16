@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   Activity,
   CreditCard,
+  KeyRound,
   LayoutDashboard,
   LibraryBig,
   Link2,
@@ -25,6 +26,7 @@ const ICONS = {
   visits: ScrollText,
   linkSearches: Link2,
   users: UsersRound,
+  otpRequests: KeyRound,
   content: LibraryBig,
   sessions: MonitorSmartphone,
   payments: CreditCard,

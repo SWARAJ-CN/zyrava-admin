@@ -2,7 +2,7 @@
 
 A React + Tailwind + HeroUI console for the existing **`zyrava-server`**. It gives you read-only analytics for users, locations, acquisition/UTM, devices and browsers, plus a guarded delete flow.
 
-The Express server owns MongoDB and every `/api/admin/*` route. On Render Free, an optional Vercel function delivers signed welcome-back email requests from Express. It has no database access.
+The Express server owns MongoDB and every `/api/admin/*` route. On Render Free, an optional Vercel function delivers signed welcome-back and password reset emails from Express. It has no database access.
 
 ```
 zyrava-admin/client  ──HTTP──▶  zyrava-server (/api/admin)  ──▶  MongoDB
@@ -18,6 +18,7 @@ zyrava-admin/client  ──HTTP──▶  zyrava-server (/api/admin)  ──▶ 
 | Visitor log | Searchable, filterable, paginated raw visits with geolocation and parsed device details |
 | Quick Link Search History | YouTube, Instagram and Spotify links submitted through Find a song by link, with the account or guest label, time and identification result |
 | Users | Search, sort and filter accounts, inspect activity and library counts, preview and send welcome-back emails |
+| OTP Requests | Search password reset requests by listener, email or reference and filter by reset outcome |
 | User detail | Sessions, likes, playlists, known songs, top tracks/artists, searches, event mix, recent timeline |
 | Content | Top liked songs, most played, playlist leaders, search phrases, recent events, event mix |
 | Sessions | Every refresh session with location, device, expiry, revoke action |
@@ -57,6 +58,12 @@ node -p "require('crypto').randomBytes(32).toString('hex')"
 If `ADMIN_JWT_SECRET` is omitted, the server falls back to `JWT_ACCESS_SECRET`. The e-mail and password are compared **on the server**; the browser only ever receives a short-lived admin JWT.
 
 Restart `zyrava-server` after changing any of these values.
+
+### Password reset emails
+
+**Management → OTP Requests** shows the last 30 days of password reset requests for eligible accounts. Match the short reference to the email footer. The recipient is the account holder. An email request alone does not establish who entered the address. **Sent** means the provider accepted the email. **Verified** means the code was accepted, and **Successful** means a new password was saved. The panel never receives the code or the temporary reset grant.
+
+Password recovery reuses the mail settings below. Deploy the updated relay before the new API and web client. The relay checks the password reset signature separately and omits welcome-back unsubscribe headers. Automatic welcome-back preferences have no effect on password reset requests.
 
 ### Welcome-back email
 

@@ -23,6 +23,7 @@ const TITLES = [
   { match: /^\/link-searches/, label: "Link searches" },
   { match: /^\/users\/.+/, label: "User profile" },
   { match: /^\/users/, label: "Users" },
+  { match: /^\/otp-requests/, label: "OTP Requests" },
   { match: /^\/content/, label: "Content" },
   { match: /^\/sessions/, label: "Sessions" },
   { match: /^\/payments/, label: "Payments" },
